@@ -1,17 +1,16 @@
+
 /**
  * MEDORA — Single Shared Firebase Configuration
- * --------------------------------------------------------------------------
- * Replace the placeholder values below with your Firebase project's web config
- * (Firebase Console -> Project Settings -> Your Apps -> Web App).
- * Never commit production service account credentials or secrets.
  */
 
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { getStorage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
-import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { getMessaging, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+import { initializeApp, getApps, getApp } from "firebase/app";
+
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
+import { getFunctions } from "firebase/functions";
+import { getMessaging, isSupported } from "firebase/messaging";
+import { getAnalytics, isSupported as isAnalyticsSupported } from "firebase/analytics";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyAilNjxiYaqsszLirWaG7sWdx0W9XOlptA",
@@ -23,17 +22,11 @@ export const firebaseConfig = {
   measurementId: "G-TYW3KGMFCF"
 };
 
-/**
- * Returns true only when real Firebase credentials have been configured.
- * When false, MEDORA runs in clearly-labeled Demo Preview Mode using local state
- * so every workflow remains testable before Firebase keys are added.
- */
 export function isFirebaseConfigured() {
   return Boolean(
     firebaseConfig.apiKey &&
-    !firebaseConfig.apiKey.startsWith('YOUR_') &&
-    firebaseConfig.projectId &&
-    !firebaseConfig.projectId.startsWith('YOUR_')
+    !firebaseConfig.apiKey.startsWith("YOUR_") &&
+    firebaseConfig.projectId
   );
 }
 
@@ -44,7 +37,8 @@ let storage = null;
 let functions = null;
 
 if (isFirebaseConfigured()) {
-  app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
   auth = getAuth(app);
   db = getFirestore(app);
   storage = getStorage(app);
@@ -53,12 +47,30 @@ if (isFirebaseConfigured()) {
 
 export async function getMessagingSafe() {
   if (!app) return null;
+
   try {
-    const supported = await isSupported();
-    return supported ? getMessaging(app) : null;
-  } catch {
-    return null;
+    if (await isSupported()) {
+      return getMessaging(app);
+    }
+  } catch (error) {
+    console.error("Firebase Messaging unavailable:", error);
   }
+
+  return null;
+}
+
+export async function getAnalyticsSafe() {
+  if (!app) return null;
+
+  try {
+    if (await isAnalyticsSupported()) {
+      return getAnalytics(app);
+    }
+  } catch (error) {
+    console.error("Firebase Analytics unavailable:", error);
+  }
+
+  return null;
 }
 
 export { app, auth, db, storage, functions };
