@@ -1,0 +1,102 @@
+/* ==========================================================================
+   MEDORA DESIGN SYSTEM TOKENS
+   Healthcare Without Boundaries — Calm, Trustworthy, Accessible (WCAG AA)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-page: #FFFFFF;
+  --bg-surface: #F4F8FC;
+  --bg-surface-alt: #EDF3FA;
+  --bg-card: #FFFFFF;
+  --border-color: #DCE6F2;
+  --border-strong: #C2D4E8;
+
+  /* Brand & Trustworthy Blue */
+  --primary: #3B82C4;
+  --primary-hover: #2C6BA6;
+  --primary-dark: #1E4F7D;
+  --primary-tint: #EAF3FC;
+  --primary-tint-strong: #D6E9FA;
+
+  /* Subtle Warm Yellow Accent (used sparingly) */
+  --accent-yellow: #FFD166;
+  --accent-yellow-tint: #FFF8E6;
+  --accent-yellow-text: #6B4D00;
+
+  /* Semantic Colors (paired with icons & text, never color alone) */
+  --success: #15803D;
+  --success-bg: #DCFCE7;
+  --success-border: #86EFAC;
+
+  --warning: #B45309;
+  --warning-bg: #FEF3C7;
+  --warning-border: #FCD34D;
+
+  --danger: #DC2626;
+  --danger-dark: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --danger-border: #FCA5A5;
+
+  --info: #0369A1;
+  --info-bg: #E0F2FE;
+
+  /* Veterinary Soft Teal Accent */
+  --vet-primary: #0F766E;
+  --vet-bg: #CCFBF1;
+
+  /* Typography */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #526277;
+  --text-inverse: #FFFFFF;
+
+  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Fluid Type Scale (16px minimum body) */
+  --text-xs: 0.8125rem;   /* 13px - badges/labels only */
+  --text-sm: 0.875rem;    /* 14px - secondary metadata */
+  --text-base: 1rem;      /* 16px - body & inputs (prevents iOS zoom) */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: clamp(1.2rem, 1.1rem + 0.5vw, 1.375rem);
+  --text-2xl: clamp(1.45rem, 1.25rem + 1vw, 1.875rem);
+  --text-3xl: clamp(1.85rem, 1.45rem + 1.8vw, 2.65rem);
+
+  /* 4/8px Spacing Scale */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 4px 12px rgba(30, 79, 125, 0.06);
+  --shadow-md: 0 10px 26px rgba(30, 79, 125, 0.09);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
+
+  /* Layout & Motion */
+  --max-width: 1200px;
+  --nav-height: 72px;
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index layers */
+  --z-sticky: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 100;
+}

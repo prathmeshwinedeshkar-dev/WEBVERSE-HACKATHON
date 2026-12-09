@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Veterinary Care (Pets &amp; Livestock) — MEDORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="medora-navbar"></div>
+
+  <main id="main-content" class="section section--surface" style="min-height:80vh;">
+    <div class="container">
+      <div id="vet-disclaimer-slot" class="mb-6"></div>
+
+      <div class="section__header">
+        <div>
+          <span class="section__eyebrow" style="background:var(--vet-bg);color:var(--vet-primary);"><i class="fa-solid fa-paw" aria-hidden="true"></i> Animals Are Family Too</span>
+          <h1>MEDORA Veterinary Care</h1>
+          <p class="section__subtitle">Dedicated care for pets, farm animals, and poultry — stored separately from human patient records.</p>
+        </div>
+        <a href="../index.html" class="btn btn--outline btn--sm">← Back to Human Healthcare</a>
+      </div>
+
+      <!-- 9 Animal Categories -->
+      <div id="vet-animal-categories" class="quick-chips mb-6" role="group" aria-label="Filter by animal category"></div>
+
+      <!-- Module Tabs -->
+      <div class="tabs" role="tablist">
+        <button type="button" class="chip is-active" data-vet-tab="doctors">Vet Doctors &amp; Booking</button>
+        <button type="button" class="chip" data-vet-tab="hospitals">Vet Hospitals &amp; Map</button>
+        <button type="button" class="chip" data-vet-tab="animals">My Animals &amp; History</button>
+        <button type="button" class="chip" data-vet-tab="requests">Urgent Vet Help</button>
+      </div>
+
+      <div id="vet-tab-content"></div>
+    </div>
+  </main>
+
+  <div id="medora-footer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="../js/features/veterinary.js"></script>
+</body>
+</html>

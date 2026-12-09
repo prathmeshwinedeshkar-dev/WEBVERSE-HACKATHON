@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Emergency &amp; Community Assistance — MEDORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="medora-navbar"></div>
+
+  <main id="main-content" class="section section--surface" style="min-height:80vh;">
+    <div class="container">
+      <!-- Persistent Emergency Banner -->
+      <div id="emergency-banner-slot" class="mb-6"></div>
+
+      <!-- Header + Notification Preferences -->
+      <div class="section__header">
+        <div>
+          <span class="section__eyebrow" style="background:var(--danger-bg);color:var(--danger-dark);"><i class="fa-solid fa-kit-medical" aria-hidden="true"></i> Calm Urgent Support</span>
+          <h1>Emergency &amp; Community Assistance</h1>
+          <p class="section__subtitle">Reach blood donors, pharmacies, ambulance services, and community volunteers in two or three taps.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-fcm-prefs" class="btn btn--outline btn--sm">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i> Alert Preferences
+          </button>
+          <button type="button" id="btn-emergency-gps" class="btn btn--secondary btn--sm">
+            <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Use my location
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Service Cards (2 cols mobile, 3 desktop) -->
+      <div id="emergency-service-cards" class="grid grid--3 mb-6"></div>
+
+      <!-- Module Tabs -->
+      <div class="tabs" role="tablist" aria-label="Assistance modules">
+        <button type="button" class="chip is-active" data-em-tab="urgent" role="tab">Urgent Feed &amp; Tracker</button>
+        <button type="button" class="chip" data-em-tab="blood" role="tab">Blood Donation</button>
+        <button type="button" class="chip" data-em-tab="medicines" role="tab">Medicine Requests</button>
+        <button type="button" class="chip" data-em-tab="ambulance" role="tab">Ambulance Finder</button>
+        <button type="button" class="chip" data-em-tab="volunteer" role="tab">Volunteer Help</button>
+        <button type="button" class="chip" data-em-tab="map" role="tab">Privacy-Safe Map</button>
+      </div>
+
+      <div id="emergency-tab-content"></div>
+
+      <!-- Sticky Mobile Crisis Bar -->
+      <div class="crisis-sticky-bar">
+        <a href="tel:112" class="btn btn--emergency" style="flex:1;"><i class="fa-solid fa-phone-volume" aria-hidden="true"></i> Call 112</a>
+        <button type="button" id="btn-sticky-blood" class="btn btn--secondary" style="flex:1;"><i class="fa-solid fa-droplet" aria-hidden="true"></i> Blood Help</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="medora-footer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="../js/features/emergency.js"></script>
+</body>
+</html>

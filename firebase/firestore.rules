@@ -1,0 +1,321 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- HELPER FUNCTIONS ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function role() {
+      return isSignedIn() ? request.auth.token.role : null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && role() == 'admin';
+    }
+
+    function isSameHospital(hospitalId) {
+      return isSignedIn() && request.auth.token.hospitalId == hospitalId;
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && request.auth.token.status != 'deactivated' && request.auth.token.status != 'suspended';
+    }
+
+    // ---------- DENY BY DEFAULT ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- PUBLIC PROJECTIONS (SAFE FIELDS ONLY) ----------
+    match /publicDoctors/{doctorId} {
+      allow read: if resource.data.isVerified == true && resource.data.status == 'active';
+      allow write: if false; // Synced exclusively by Cloud Functions
+    }
+
+    match /publicHospitals/{hospitalId} {
+      allow read: if resource.data.isVerified == true && resource.data.status == 'approved';
+      allow write: if false;
+    }
+
+    match /publicMedicalStores/{storeId} {
+      allow read: if resource.data.isVerified == true;
+      allow write: if false;
+    }
+
+    match /medicines/{medId} {
+      allow read: if true;
+      allow create, update: if isEmailVerified()
+        && role() == 'pharmacy'
+        && request.resource.data.storeId == request.auth.uid
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0;
+      allow delete: if isAdmin() || (isEmailVerified() && resource.data.storeId == request.auth.uid);
+    }
+
+    // Privacy-preserving blood donor public view (approxLocation & maskedName only, NEVER phone)
+    match /publicBloodDonors/{donorId} {
+      allow read: if true;
+      allow write: if isEmailVerified()
+        && request.auth.uid == donorId
+        && !('phone' in request.resource.data)
+        && !('exactAddress' in request.resource.data);
+      allow delete: if isSignedIn() && (request.auth.uid == donorId || isAdmin());
+    }
+
+    match /privateBloodDonors/{donorId} {
+      allow read, write: if isSignedIn() && request.auth.uid == donorId;
+    }
+
+    match /publicAmbulances/{providerId} {
+      allow read: if resource.data.isVerified == true;
+      allow update: if isEmailVerified()
+        && role() == 'ambulance_provider'
+        && request.auth.uid == providerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['availability', 'shareLocation', 'approxLocation', 'updatedAt']);
+      allow create, delete: if false;
+    }
+
+    match /publicUrgentRequests/{requestId} {
+      allow read: if true;
+      allow write: if false; // Synced by Cloud Functions
+    }
+
+    match /publicVetHospitals/{hospId} {
+      allow read: if resource.data.isVerified == true;
+      allow write: if false;
+    }
+
+    match /publicVetDoctors/{vetId} {
+      allow read: if resource.data.isVerified == true && resource.data.status == 'active';
+      allow write: if false;
+    }
+
+    // ---------- USERS (CLIENTS CANNOT SELF-ESCALATE ROLE/STATUS/CLAIMS) ----------
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && !('isVerified' in request.resource.data && request.resource.data.isVerified == true)
+        && request.resource.data.role in ['patient', 'animal_owner', 'doctor', 'vet_doctor'];
+      allow update: if isSignedIn()
+        && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status', 'isVerified', 'hospitalId', 'staffType']);
+    }
+
+    // ---------- DOCTORS PRIVATE PROFILES & UNAVAILABILITY ----------
+    match /doctors/{doctorId} {
+      allow read: if isSignedIn() && (request.auth.uid == doctorId || isAdmin() || isSameHospital(resource.data.hospitalId));
+      allow write: if false; // Managed via Cloud Functions
+
+      match /unavailability/{unavailId} {
+        allow read: if isSignedIn() && (request.auth.uid == doctorId || isAdmin() || isSameHospital(get(/databases/$(database)/documents/doctors/$(doctorId)).data.hospitalId));
+        allow write: if false; // Managed exclusively via markDoctorUnavailable / restoreDoctorAvailability
+      }
+    }
+
+    match /publicVolunteers/{volId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow update: if isSignedIn() && request.auth.uid == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false; // Created only by Cloud Functions
+    }
+
+    match /waitlist/{wlId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.patientId || isSameHospital(resource.data.hospitalId) || isAdmin());
+      allow write: if false; // Managed via joinWaitlist Cloud Function
+    }
+
+    // ---------- APPOINTMENTS & SLOTS (CLOUD FUNCTION TRANSACTIONS ONLY) ----------
+    match /slots/{slotId} {
+      allow read: if true; // Needed to check slot availability; contains no patient PII
+      allow write: if false; // Created/released only inside bookAppointment / cancelAppointment transactions
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isActiveUser() && (
+        request.auth.uid == resource.data.patientId ||
+        request.auth.uid == resource.data.doctorId ||
+        isSameHospital(resource.data.hospitalId) ||
+        isAdmin()
+      );
+      allow write: if false; // All writes via Cloud Functions
+    }
+
+    // ---------- CONSULTATION CHAT (PARTICIPANT-ONLY) ----------
+    match /chats/{chatId} {
+      function isParticipant() {
+        return isEmailVerified() && isActiveUser() && (
+          chatId.matches('^' + request.auth.uid + '_.*$') ||
+          chatId.matches('^.*_' + request.auth.uid + '$')
+        );
+      }
+
+      allow read: if isParticipant();
+
+      match /messages/{msgId} {
+        allow read: if isParticipant();
+        allow create: if isParticipant()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow update: if isParticipant()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy', 'readAt']);
+        allow delete: if false;
+      }
+    }
+
+    // ---------- PATIENT MEDICAL RECORDS, PRESCRIPTIONS & INSURANCE (STRICT PRIVACY) ----------
+    match /patients/{patientId} {
+      allow read, write: if isSignedIn() && request.auth.uid == patientId;
+
+      match /records/{recordId} {
+        allow read: if isActiveUser() && (
+          request.auth.uid == patientId ||
+          (role() == 'doctor' && request.auth.uid in resource.data.sharedWith)
+        );
+        allow create, update, delete: if isEmailVerified() && request.auth.uid == patientId;
+      }
+
+      match /prescriptions/{rxId} {
+        allow read: if isActiveUser() && (
+          request.auth.uid == patientId ||
+          (role() == 'doctor' && request.auth.uid == resource.data.doctorId)
+        );
+        allow create: if isEmailVerified() && role() == 'doctor' && request.auth.token.isVerified == true;
+        allow update, delete: if false;
+      }
+
+      match /insurance/{policyId} {
+        allow read: if isActiveUser() && (
+          request.auth.uid == patientId ||
+          (request.auth.uid in resource.data.sharedWith) ||
+          (request.auth.token.hospitalId in resource.data.sharedWith)
+        );
+        allow write: if isEmailVerified() && request.auth.uid == patientId;
+      }
+    }
+
+    // ---------- REQUESTS & PRIVATE DETAILS (TASK 3) ----------
+    match /requests/{requestId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.requesterId ||
+        request.auth.uid == resource.data.assignedTo ||
+        isAdmin()
+      );
+      allow create: if isEmailVerified()
+        && isActiveUser()
+        && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.type in ['blood', 'medicine', 'ambulance', 'volunteer', 'general'];
+      allow update, delete: if false; // Status transitions & claiming via Cloud Functions
+
+      match /private/{docId} {
+        allow read: if isSignedIn() && (
+          request.auth.uid == get(/databases/$(database)/documents/requests/$(requestId)).data.requesterId ||
+          request.auth.uid == get(/databases/$(database)/documents/requests/$(requestId)).data.assignedTo
+        );
+        allow write: if isEmailVerified()
+          && request.auth.uid == get(/databases/$(database)/documents/requests/$(requestId)).data.requesterId;
+      }
+    }
+
+    // ---------- HOSPITAL PRIVATE DATA (STRICT HOSPITAL A VS HOSPITAL B SEPARATION) ----------
+    match /hospitals/{hospitalId} {
+      allow read: if isSameHospital(hospitalId) || isAdmin();
+      allow write: if false; // Register / approve / update via Cloud Functions
+
+      match /staff/{staffId} {
+        allow read: if isSameHospital(hospitalId) || isAdmin();
+        allow update: if isSameHospital(hospitalId) && request.auth.uid == staffId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['availability', 'phone', 'availabilityNote']);
+        allow create, delete: if false;
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isSameHospital(hospitalId) && (
+          role() in ['hospital_admin', 'doctor'] ||
+          (role() == 'hospital_staff' && resource.data.assignedTo == request.auth.uid)
+        );
+        allow write: if false; // Assigned & progressed via Cloud Functions
+      }
+
+      match /notifications/{notifId} {
+        allow read: if isSameHospital(hospitalId);
+        allow write: if false;
+      }
+
+      match /activity/{actId} {
+        allow read: if isSameHospital(hospitalId) && role() == 'hospital_admin';
+        allow write: if false;
+      }
+
+      match /privateSettings/{docId} {
+        allow read: if isSameHospital(hospitalId) && role() == 'hospital_admin';
+        allow write: if false;
+      }
+    }
+
+    // ---------- VETERINARY (STRICTLY SEPARATE FROM HUMAN RECORDS) ----------
+    match /animals/{animalId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.ownerId ||
+        (role() == 'vet_doctor' && request.auth.uid in resource.data.authorizedVets)
+      );
+      allow create: if isEmailVerified() && request.resource.data.ownerId == request.auth.uid && role() != 'doctor';
+      allow update, delete: if isEmailVerified() && request.auth.uid == resource.data.ownerId;
+    }
+
+    match /vetRecords/{recordId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.ownerId ||
+        (role() == 'vet_doctor' && request.auth.uid == resource.data.vetId)
+      );
+      allow create: if isEmailVerified() && role() == 'vet_doctor';
+      allow update, delete: if false;
+    }
+
+    match /vetAppointments/{aptId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.ownerId ||
+        request.auth.uid == resource.data.vetId ||
+        isAdmin()
+      );
+      allow write: if false; // Transaction via bookVetAppointment Cloud Function
+    }
+
+    match /vetRequests/{reqId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.ownerId || role() == 'vet_doctor' || isAdmin());
+      allow create: if isEmailVerified() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if role() == 'vet_doctor';
+    }
+
+    // ---------- REPORTS, STATS & APPEND-ONLY AUDIT LOGS ----------
+    match /reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /stats/{statId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false; // Written exclusively by Cloud Functions (Admin SDK)
+    }
+  }
+}

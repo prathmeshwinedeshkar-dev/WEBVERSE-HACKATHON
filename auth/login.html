@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Login &amp; Sign Up — MEDORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="medora-navbar"></div>
+
+  <main id="main-content" class="section section--surface" style="min-height:80vh;">
+    <div class="container" style="max-width:720px;">
+      <div id="auth-status-banner" class="hidden mb-4"></div>
+
+      <!-- Email Verification Blocking View -->
+      <div id="verify-email-card" class="card hidden">
+        <div class="text-center">
+          <div class="empty-state__icon"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i></div>
+          <h2>Please verify your email address</h2>
+          <p class="text-muted">We sent a verification link to your inbox. Verifying helps protect your medical appointments and records.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+            <button type="button" id="btn-resend-verify" class="btn btn--primary">Resend verification email</button>
+            <button type="button" id="btn-check-verified" class="btn btn--outline">I’ve verified — Continue</button>
+          </div>
+          <p id="resend-cooldown-msg" class="text-xs text-muted mt-2"></p>
+        </div>
+      </div>
+
+      <!-- Main Auth Card -->
+      <div id="auth-main-card" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <div>
+            <h1 style="font-size:1.6rem;margin-bottom:4px;">Welcome to MEDORA</h1>
+            <p class="text-sm text-muted mb-0">Sign in or create an account in a few calm steps.</p>
+          </div>
+          <div class="tabs mb-0" style="border:none;padding:0;" role="tablist" aria-label="Login or Sign up">
+            <button type="button" class="chip is-active" data-auth-mode="login" role="tab" aria-selected="true">Login</button>
+            <button type="button" class="chip" data-auth-mode="register" role="tab" aria-selected="false">Create Account</button>
+          </div>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="form-group">
+          <label class="form-label">Who are you signing in as?</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;" role="radiogroup" aria-label="Account role">
+            <button type="button" class="chip is-active" data-auth-role="patient"><i class="fa-solid fa-user" aria-hidden="true"></i> I’m a patient / citizen</button>
+            <button type="button" class="chip" data-auth-role="doctor"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i> I’m a doctor</button>
+            <button type="button" class="chip" data-auth-role="animal_owner"><i class="fa-solid fa-paw" aria-hidden="true"></i> Pet / Livestock owner</button>
+            <button type="button" class="chip" data-auth-role="other"><i class="fa-solid fa-hospital-user" aria-hidden="true"></i> Staff / Hospital / Provider</button>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email" class="form-label">Email address</label>
+            <input id="login-email" type="email" class="form-control" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="login-password" class="form-label">Password</label>
+            <div style="display:flex;gap:8px;">
+              <input id="login-password" type="password" class="form-control" required placeholder="Enter your password" />
+              <button type="button" class="btn btn--outline btn--sm" data-toggle-pw="login-password" aria-label="Show or hide password">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <button type="button" id="btn-forgot-pw" class="btn btn--ghost btn--sm">Forgot password?</button>
+            <a href="../hospital/register.html" class="text-sm">Register a new hospital →</a>
+          </div>
+          <button type="submit" class="btn btn--primary btn--block">Sign In</button>
+        </form>
+
+        <!-- Multi-Step Registration Container -->
+        <div id="register-container" class="hidden">
+          <div id="register-stepper" class="stepper"></div>
+          <div id="register-step-body"></div>
+          <div id="register-pending-box" class="hidden text-center" style="padding:20px 0;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="medora-footer"></div>
+  <script type="module" src="../js/features/auth-pages.js"></script>
+</body>
+</html>

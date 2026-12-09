@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MEDORA — Healthcare Without Boundaries</title>
+  <meta name="description" content="Find trusted doctors, nearby hospitals, medical stores, emergency blood & volunteer help, and veterinary care in one calm place." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <div id="medora-navbar"></div>
+
+  <main id="main-content">
+    <!-- B. Hero Section -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero__grid">
+        <div>
+          <div id="hero-greeting" class="hero__greeting">
+            <i class="fa-solid fa-sun" aria-hidden="true"></i>
+            <span>Good day. How can we help today?</span>
+          </div>
+          <h1 id="hero-heading">Your Health, Our Priority.</h1>
+          <p class="hero__subtitle">Find trusted doctors, nearby hospitals and healthcare services in one place.</p>
+
+          <!-- 4-Part Search Interface -->
+          <form id="hero-search-form" class="hero-search" role="search" aria-label="Search doctors, specialties, and hospitals">
+            <div class="hero-search__field">
+              <i class="fa-solid fa-magnifying-glass text-muted" aria-hidden="true"></i>
+              <input id="search-query" type="search" placeholder="Search doctor, specialty or condition" autocomplete="off" aria-label="Search doctor, specialty or condition" />
+              <div id="search-autocomplete" class="autocomplete-list hidden" role="listbox" aria-label="Search suggestions"></div>
+            </div>
+
+            <div class="hero-search__field">
+              <i class="fa-solid fa-location-dot text-muted" aria-hidden="true"></i>
+              <input id="search-location" type="text" placeholder="Area or city (e.g. Pune)" autocomplete="off" aria-label="Select location" />
+              <button type="button" id="btn-hero-gps" class="btn btn--ghost btn--sm" title="Use my current location" aria-label="Use my current location" style="min-height:36px;padding:0.25rem 0.5rem;">
+                <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+              </button>
+              <div id="location-suggestions" class="autocomplete-list hidden" role="listbox" aria-label="Recent and suggested locations"></div>
+            </div>
+
+            <div class="hero-search__field">
+              <i class="fa-solid fa-hospital text-muted" aria-hidden="true"></i>
+              <input id="search-hospital" type="search" placeholder="Search hospitals" autocomplete="off" aria-label="Search hospitals" />
+            </div>
+
+            <button type="submit" class="btn btn--primary">
+              <span>Find Care</span>
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <!-- Quick Chips -->
+          <div class="quick-chips" role="group" aria-label="Quick care shortcuts">
+            <button type="button" class="chip" data-quick-chip="Cardiology"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Cardiologist</button>
+            <button type="button" class="chip" data-quick-chip="Pediatrics"><i class="fa-solid fa-baby" aria-hidden="true"></i> Child specialist</button>
+            <button type="button" class="chip" data-quick-chip="openNow"><i class="fa-solid fa-clock" aria-hidden="true"></i> Open now</button>
+            <a href="emergency/index.html" class="chip" style="border-color:var(--danger-border);color:var(--danger-dark);background:var(--danger-bg);"><i class="fa-solid fa-kit-medical" aria-hidden="true"></i> Emergency</a>
+            <button type="button" class="chip" data-quick-chip="video"><i class="fa-solid fa-video" aria-hidden="true"></i> Video consultation</button>
+          </div>
+
+          <!-- Trust Strip (real counts, hidden if unavailable) -->
+          <div id="trust-strip" class="trust-strip hidden" aria-label="Platform verified counts"></div>
+        </div>
+
+        <!-- Original Hero Illustration (Inline SVG) -->
+        <div class="text-center" aria-hidden="true">
+          <svg viewBox="0 0 420 340" width="100%" style="max-width:400px;margin:0 auto;">
+            <defs>
+              <linearGradient id="medoraSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EBF4FC" />
+                <stop offset="100%" stop-color="#DCEBFA" />
+              </linearGradient>
+            </defs>
+            <rect x="16" y="20" width="388" height="300" rx="28" fill="url(#medoraSky)" />
+            <circle cx="344" cy="74" r="34" fill="#FFD166" opacity="0.45" />
+            <rect x="46" y="64" width="210" height="220" rx="20" fill="#FFFFFF" stroke="#C8DCF0" stroke-width="2" />
+            <rect x="68" y="92" width="60" height="60" rx="30" fill="#EAF3FC" />
+            <circle cx="98" cy="114" r="14" fill="#3B82C4" />
+            <path d="M78 142 C82 128 114 128 118 142" fill="#3B82C4" />
+            <rect x="140" y="98" width="94" height="12" rx="6" fill="#1E4F7D" />
+            <rect x="140" y="120" width="70" height="9" rx="4.5" fill="#94A3B8" />
+            <rect x="68" y="172" width="166" height="36" rx="10" fill="#F4F8FC" />
+            <circle cx="88" cy="190" r="8" fill="#15803D" />
+            <rect x="106" y="185" width="110" height="10" rx="5" fill="#475569" />
+            <rect x="68" y="222" width="166" height="40" rx="20" fill="#3B82C4" />
+            <text x="151" y="247" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="13" font-weight="600">Book Verified Care</text>
+            <rect x="234" y="138" width="150" height="126" rx="18" fill="#FFFFFF" stroke="#C8DCF0" stroke-width="2" />
+            <circle cx="268" cy="172" r="16" fill="#FEE2E2" />
+            <path d="M268 164 V180 M260 172 H276" stroke="#DC2626" stroke-width="3" stroke-linecap="round" />
+            <rect x="294" y="164" width="72" height="10" rx="5" fill="#0F172A" />
+            <rect x="294" y="180" width="54" height="8" rx="4" fill="#64748B" />
+            <path d="M254 226 L278 226 L290 206 L306 242 L320 218 L334 226 L364 226" fill="none" stroke="#3B82C4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. 8 Healthcare Service Cards -->
+    <section class="section" aria-labelledby="services-heading">
+      <div class="container">
+        <div class="section__header">
+          <div>
+            <span class="section__eyebrow"><i class="fa-solid fa-hand-holding-medical" aria-hidden="true"></i> All-in-one Care</span>
+            <h2 id="services-heading">How can MEDORA help you today?</h2>
+            <p class="section__subtitle">Simple, guided access to everyday medical care, urgent help, and family &amp; pet wellness.</p>
+          </div>
+        </div>
+        <div id="service-cards-grid" class="grid grid--4"></div>
+      </div>
+    </section>
+
+    <!-- D. Browse Medical Specialties -->
+    <section class="section section--surface" aria-labelledby="specialties-heading">
+      <div class="container">
+        <div class="section__header">
+          <div>
+            <span class="section__eyebrow"><i class="fa-solid fa-stethoscope" aria-hidden="true"></i> Medical Specialties</span>
+            <h2 id="specialties-heading">Browse by specialty</h2>
+            <p class="section__subtitle">Not sure who to see? Pick a specialty or type a symptom like "skin rash" or "toothache" above.</p>
+          </div>
+          <button type="button" id="btn-all-specialties" class="btn btn--outline">
+            <i class="fa-solid fa-grid-2" aria-hidden="true"></i> View All Specialties
+          </button>
+        </div>
+        <div id="specialties-grid" class="grid grid--4"></div>
+      </div>
+    </section>
+
+    <!-- E. Featured Doctors + Search/Filter/Sort Controls -->
+    <section class="section" id="doctors-section" aria-labelledby="doctors-heading">
+      <div class="container">
+        <div class="section__header">
+          <div>
+            <span class="section__eyebrow"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Verified by MEDORA</span>
+            <h2 id="doctors-heading">Doctors &amp; Specialists</h2>
+            <p id="doctors-result-count" class="section__subtitle" aria-live="polite">Finding doctors near you…</p>
+          </div>
+        </div>
+
+        <!-- Unified Filters & Sort Bar -->
+        <div class="filter-bar" role="region" aria-label="Filter and sort doctors">
+          <select id="filter-specialty" class="form-control" aria-label="Filter by specialty">
+            <option value="">All specialties</option>
+          </select>
+          <select id="filter-radius" class="form-control" aria-label="Filter by distance radius">
+            <option value="">Any distance</option>
+            <option value="5">Within 5 km</option>
+            <option value="10">Within 10 km</option>
+            <option value="25">Within 25 km</option>
+          </select>
+          <select id="filter-fee" class="form-control" aria-label="Filter by consultation fee">
+            <option value="">Any fee</option>
+            <option value="500">Up to ₹500</option>
+            <option value="750">Up to ₹750</option>
+            <option value="1000">Up to ₹1,000</option>
+          </select>
+          <select id="filter-experience" class="form-control" aria-label="Filter by minimum experience">
+            <option value="">Any experience</option>
+            <option value="5">5+ years</option>
+            <option value="10">10+ years</option>
+            <option value="15">15+ years</option>
+          </select>
+          <select id="sort-doctors" class="form-control" aria-label="Sort doctors">
+            <option value="recommended">Sort: Recommended</option>
+            <option value="distance">Sort: Nearest first</option>
+            <option value="fee-asc">Sort: Fee low to high</option>
+            <option value="fee-desc">Sort: Fee high to low</option>
+          </select>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div id="active-filter-chips" class="quick-chips mb-4 hidden" aria-live="polite"></div>
+
+        <div id="doctors-grid" class="grid grid--3 mobile-carousel"></div>
+      </div>
+    </section>
+
+    <!-- F. Nearby Hospitals -->
+    <section class="section section--surface" id="hospitals-section" aria-labelledby="hospitals-heading">
+      <div class="container">
+        <div class="section__header">
+          <div>
+            <span class="section__eyebrow"><i class="fa-solid fa-hospital" aria-hidden="true"></i> Verified Hospitals</span>
+            <h2 id="hospitals-heading">Nearby Hospitals &amp; Clinics</h2>
+            <p class="section__subtitle">Live opening hours, facilities, emergency contact numbers, and directions.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="filter-facility" class="form-control" aria-label="Filter hospitals by facility" style="width:auto;min-height:44px;">
+              <option value="">All facilities</option>
+              <option value="24x7 Emergency">24x7 Emergency</option>
+              <option value="ICU">ICU</option>
+              <option value="Blood Bank">Blood Bank</option>
+              <option value="Pharmacy">Pharmacy</option>
+              <option value="Diagnostic Lab">Diagnostic Lab</option>
+            </select>
+            <button type="button" id="btn-enable-location" class="btn btn--secondary btn--sm">
+              <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Show places near me
+            </button>
+          </div>
+        </div>
+        <div id="hospitals-grid" class="grid grid--2"></div>
+      </div>
+    </section>
+
+    <!-- G. Nearby Medical Stores -->
+    <section class="section" id="stores-section" aria-labelledby="stores-heading">
+      <div class="container">
+        <div class="section__header">
+          <div>
+            <span class="section__eyebrow"><i class="fa-solid fa-prescription-bottle-medical" aria-hidden="true"></i> Pharmacies</span>
+            <h2 id="stores-heading">Nearby Medical Stores</h2>
+            <p class="section__subtitle">Check store hours, home delivery options, or request medicines with prescription verification.</p>
+          </div>
+          <a href="emergency/index.html?tab=medicines" class="btn btn--primary btn--sm">
+            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Browse &amp; Request Medicines
+          </a>
+        </div>
+        <div id="stores-grid" class="grid grid--3"></div>
+      </div>
+    </section>
+
+    <!-- H. Interactive Geomap -->
+    <section class="section section--surface" id="map-section" aria-labelledby="map-heading">
+      <div class="container">
+        <div class="section__header">
+          <div>
+            <span class="section__eyebrow"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Geomap</span>
+            <h2 id="map-heading">Explore Hospitals &amp; Medical Stores Nearby</h2>
+            <p class="section__subtitle">Tap any marker for hours, phone number, and directions. Your location is used only when you request it.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="chip is-active" style="user-select:none;">
+              <input type="checkbox" id="toggle-map-hospitals" checked style="margin-right:4px;" />
+              <i class="fa-solid fa-hospital" style="color:#3B82C4;" aria-hidden="true"></i> Hospitals
+            </label>
+            <label class="chip is-active" style="user-select:none;">
+              <input type="checkbox" id="toggle-map-stores" checked style="margin-right:4px;" />
+              <i class="fa-solid fa-pills" style="color:#15803D;" aria-hidden="true"></i> Medical Stores
+            </label>
+            <button type="button" id="btn-map-locate" class="btn btn--primary btn--sm">
+              <i class="fa-solid fa-location-arrow" aria-hidden="true"></i> Show places near me
+            </button>
+          </div>
+        </div>
+        <div id="home-map" class="medora-map" role="region" aria-label="Map of nearby hospitals and medical stores"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="medora-footer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="js/features/home.js"></script>
+</body>
+</html>

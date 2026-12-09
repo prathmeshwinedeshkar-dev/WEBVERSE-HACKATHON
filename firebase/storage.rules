@@ -1,0 +1,62 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    function validFileSize(maxMb) {
+      return request.resource.size <= maxMb * 1024 * 1024;
+    }
+
+    function validMedicalDoc() {
+      return request.resource.contentType.matches('application/pdf|image/jpeg|image/png');
+    }
+
+    // Deny everything by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Private patient medical records (never public)
+    match /medicalRecords/{patientId}/{recordId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == patientId || request.auth.token.role == 'doctor');
+      allow write: if isSignedIn() && request.auth.uid == patientId && validFileSize(10) && validMedicalDoc();
+      allow delete: if isSignedIn() && request.auth.uid == patientId;
+    }
+
+    // Private health insurance documents
+    match /insuranceDocs/{patientId}/{fileName} {
+      allow read, write: if isSignedIn() && request.auth.uid == patientId && validFileSize(10) && validMedicalDoc();
+    }
+
+    // Private doctor registration certificates (owner + admin only)
+    match /doctorCerts/{doctorId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == doctorId || isAdmin());
+      allow write: if isSignedIn() && request.auth.uid == doctorId && validFileSize(10) && validMedicalDoc();
+    }
+
+    // Private hospital registration documents (hospital admin + platform admin only)
+    match /hospitalDocs/{hospitalId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.token.hospitalId == hospitalId || isAdmin());
+      allow write: if isSignedIn() && (request.auth.token.hospitalId == hospitalId || isAdmin()) && validFileSize(10) && validMedicalDoc();
+    }
+
+    // Private medicine request prescriptions
+    match /prescriptions/{patientId}/{requestId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == patientId || request.auth.token.role == 'pharmacy' || isAdmin());
+      allow write: if isSignedIn() && request.auth.uid == patientId && validFileSize(10) && validMedicalDoc();
+    }
+
+    // Public profile & hospital thumbnails (images only, <= 5 MB)
+    match /publicImages/{folder}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && validFileSize(5) && request.resource.contentType.matches('image/jpeg|image/png|image/webp');
+    }
+  }
+}

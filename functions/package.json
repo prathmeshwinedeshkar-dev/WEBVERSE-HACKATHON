@@ -1,0 +1,12 @@
+{
+  "name": "medora-cloud-functions",
+  "description": "Trusted server-side Cloud Functions for MEDORA Healthcare Platform",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.1.1"
+  }
+}
