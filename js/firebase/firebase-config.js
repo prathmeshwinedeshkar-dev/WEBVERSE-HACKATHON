@@ -14,14 +14,13 @@ import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.14.1/firebas
 import { getMessaging, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 
 export const firebaseConfig = {
-  apiKey: 'YOUR_FIREBASE_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_FIREBASE_APP_ID',
-  // Public Web Push VAPID key (Firebase Console -> Cloud Messaging -> Web Push certificates)
-  vapidKey: 'YOUR_WEB_PUSH_VAPID_KEY'
+  apiKey: "AIzaSyAilNjxiYaqsszLirWaG7sWdx0W9XOlptA",
+  authDomain: "webverse2026-c1366.firebaseapp.com",
+  projectId: "webverse2026-c1366",
+  storageBucket: "webverse2026-c1366.firebasestorage.app",
+  messagingSenderId: "904362364056",
+  appId: "1:904362364056:web:35cf879725d928394f54ed",
+  measurementId: "G-TYW3KGMFCF"
 };
 
 /**
